@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATA CHEF 🍳</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#0d0d0d;color:#fff;min-height:100vh;}
+.header{background:linear-gradient(135deg,#b85042,#e07b54);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.logo span{font-size:11px;opacity:0.8;font-weight:400;}
+.nav{display:flex;gap:5px;flex-wrap:wrap;}
+.nav button{background:rgba(255,255,255,0.15);border:none;color:white;padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;transition:all 0.2s;}
+.nav button.active,.nav button:hover{background:rgba(255,255,255,0.35);}
+.main{max-width:1200px;margin:0 auto;padding:20px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-title{font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.search-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+.search-input{flex:1;min-width:180px;background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px 14px;color:white;font-size:13px;outline:none;transition:border 0.2s;}
+.search-input:focus{border-color:#b85042;}
+.filter-select{background:#1a1a1a;border:1px solid #333;border-radius:10px;padding:10px 12px;color:white;font-size:13px;outline:none;cursor:pointer;}
+.btn{padding:9px 18px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,#b85042,#e07b54);color:white;}
+.btn-primary:hover{opacity:0.85;}
+.btn-outline{background:transparent;border:1px solid #b85042;color:#b85042;}
+.btn-outline:hover{background:#b85042;color:white;}
+.btn-sm{padding:5px 11px;font-size:11px;border-radius:8px;}
+.btn-green{background:#1e3d1e;color:#4ade80;border:1px solid #2a5a2a;}
+.btn-green:hover{background:#2a5a2a;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px;}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:16px;transition:border 0.2s;}
+.card:hover{border-color:#b85042;}
+.card-title{font-size:15px;font-weight:700;margin-bottom:6px;}
+.card-desc{font-size:12px;color:#888;margin-bottom:10px;line-height:1.5;}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.tag{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.tag-category{background:#3d1e1e;color:#e07b54;}
+.tag-easy{background:#1e3d1e;color:#4ade80;}
+.tag-medium{background:#3d3a1e;color:#fbbf24;}
+.tag-hard{background:#3d1e1e;color:#f87171;}
+.card-meta{display:flex;gap:10px;font-size:12px;color:#666;flex-wrap:wrap;}
+.card-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:22px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;}
+.modal h2{font-size:18px;margin-bottom:18px;}
+.form-group{margin-bottom:13px;}
+.form-group label{font-size:12px;color:#888;display:block;margin-bottom:5px;}
+.form-input{width:100%;background:#0d0d0d;border:1px solid #333;border-radius:8px;padding:9px 13px;color:white;font-size:13px;outline:none;}
+.form-input:focus{border-color:#b85042;}
+textarea.form-input{min-height:75px;resize:vertical;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ing-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;max-height:150px;overflow-y:auto;}
+.ing-chip{background:#2a2a2a;border:1px solid #444;padding:3px 9px;border-radius:20px;font-size:11px;cursor:pointer;transition:all 0.2s;}
+.ing-chip.selected{background:#b85042;border-color:#b85042;}
+.modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px;}
+.stat-card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-size:36px;font-weight:700;color:#b85042;}
+.stat-label{font-size:12px;color:#888;margin-top:3px;}
+.recipe-detail{background:#1a1a1a;border-radius:16px;padding:22px;}
+.steps-list{counter-reset:steps;}
+.steps-list li{counter-increment:steps;margin-bottom:10px;padding-left:8px;font-size:13px;line-height:1.6;color:#ccc;list-style:none;}
+.steps-list li::before{content:counter(steps);background:#b85042;color:white;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-right:8px;}
+.ai-chat{background:#1a1a1a;border-radius:14px;padding:18px;}
+.ai-messages{min-height:180px;max-height:280px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;}
+.ai-msg{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.6;max-width:85%;}
+.ai-msg.user{background:#b85042;align-self:flex-end;}
+.ai-msg.ai{background:#2a2a2a;align-self:flex-start;}
+.ai-input-row{display:flex;gap:8px;}
+.rating-stars{display:flex;gap:3px;}
+.star{font-size:18px;cursor:pointer;color:#444;transition:color 0.2s;}
+.star.active{color:#fbbf24;}
+.empty-state{text-align:center;padding:50px 20px;color:#555;}
+.empty-state .icon{font-size:44px;margin-bottom:10px;}
+.divider{border:none;border-top:1px solid #2a2a2a;margin:16px 0;}
+.back-btn{background:transparent;border:none;color:#b85042;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:5px;margin-bottom:14px;padding:0;}
+.fav-btn{background:transparent;border:none;cursor:pointer;font-size:20px;transition:transform 0.2s;}
+.fav-btn:hover{transform:scale(1.2);}
+.shop-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #2a2a2a;font-size:13px;}
+.shop-check{width:18px;height:18px;accent-color:#b85042;cursor:pointer;}
+.shop-item.checked span{text-decoration:line-through;color:#555;}
+.meal-day{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:14px;margin-bottom:10px;}
+.meal-day h4{color:#b85042;margin-bottom:8px;font-size:14px;}
+.meal-row{display:flex;gap:8px;margin-bottom:5px;font-size:13px;align-items:flex-start;}
+.meal-label{color:#888;min-width:80px;font-size:12px;}
+.upload-area{border:2px dashed #444;border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:border 0.2s;margin-bottom:8px;}
+.upload-area:hover{border-color:#b85042;}
+.upload-area input{display:none;}
+.recipe-img{width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:12px;}
+.analytics-card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:14px;padding:18px;margin-bottom:14px;}
+.analytics-card h3{font-size:13px;color:#888;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.bar-label{font-size:12px;min-width:80px;color:#ccc;}
+.bar-fill{height:8px;border-radius:4px;background:linear-gradient(135deg,#b85042,#e07b54);}
+.bar-count{font-size:12px;color:#888;min-width:30px;}
+.top-item{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #2a2a2a;font-size:13px;}
+.top-item:last-child{border:none;}
+.search-result-score{font-size:11px;color:#4ade80;margin-top:4px;}
+.detect-box{background:#1e2a1e;border:1px solid #2a3a2a;border-radius:10px;padding:12px;margin-top:8px;}
+.detect-ings{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px;}
+.detect-ings span{background:#2a3a2a;border:1px solid #3a4a3a;padding:3px 9px;border-radius:20px;font-size:11px;color:#ccc;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">🍳 DATA CHEF <span>v2.0 — Recipe Database</span></div>
+  <div class="nav">
+    <button class="active" onclick="showPanel('home',this)">🏠 Home</button>
+    <button onclick="showPanel('recipes',this)">🍽️ Recipes</button>
+    <button onclick="showPanel('search',this)">🔍 Smart Search</button>
+    <button onclick="showPanel('favourites',this)">❤️ Favourites</button>
+    <button onclick="showPanel('shopping',this)">🛒 Shopping</button>
+    <button onclick="showPanel('meal',this)">📅 Meal Plan</button>
+    <button onclick="showPanel('analytics',this)">📊 Analytics</button>
+    <button onclick="showPanel('ai',this)">🤖 AI Chef</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- HOME -->
+  <div id="panel-home" class="panel active">
+    <div style="text-align:center;padding:30px 0 22px">
+      <div style="font-size:56px;margin-bottom:10px">🍳</div>
+      <h1 style="font-size:28px;margin-bottom:6px">Welcome to DATA CHEF</h1>
+      <p style="color:#888;font-size:14px">Smart Cooking Recipe Database System</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" id="stat-recipes">0</div><div class="stat-label">🍽️ Recipes</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-ingredients">0</div><div class="stat-label">🥕 Ingredients</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-categories">0</div><div class="stat-label">📂 Categories</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-favs">0</div><div class="stat-label">❤️ Favourites</div></div>
+    </div>
+    <div class="section-title">🔥 Recent Recipes</div>
+    <div class="grid" id="home-recipes"></div>
+  </div>
+
+  <!-- RECIPES -->
+  <div id="panel-recipes" class="panel">
+    <div id="recipes-list-view">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+        <div class="section-title" style="margin:0">🍽️ All Recipes</div>
+        <button class="btn btn-primary" onclick="openAddRecipe()">+ Add Recipe</button>
+      </div>
+      <div class="search-bar">
+        <input class="search-input" id="recipe-search" placeholder="🔍 Search recipes..." oninput="loadRecipes()"/>
+        <select class="filter-select" id="recipe-cat-filter" onchange="loadRecipes()"><option value="">All Categories</option></select>
+        <select class="filter-select" id="recipe-diff-filter" onchange="loadRecipes()">
+          <option value="">All Difficulties</option>
+          <option>Easy</option><option>Medium</option><option>Hard</option>
+        </select>
+        <select class="filter-select" id="recipe-time-filter" onchange="loadRecipes()">
+          <option value="">Any Time</option>
+          <option value="15">Under 15 mins</option>
+          <option value="30">Under 30 mins</option>
+          <option value="60">Under 1 hour</option>
+          <option value="120">Under 2 hours</option>
+        </select>
+      </div>
+      <div class="grid" id="recipes-grid"></div>
+    </div>
+    <div id="recipe-detail-view" style="display:none">
+      <button class="back-btn" onclick="showRecipeList()">← Back to Recipes</button>
+      <div id="recipe-detail-content"></div>
+    </div>
+  </div>
+
+  <!-- SMART SEARCH -->
+  <div id="panel-search" class="panel">
+    <div class="section-title">🔍 Smart Search by Ingredients</div>
+    <div style="background:#1a1a1a;border-radius:14px;padding:20px;margin-bottom:18px">
+      <p style="color:#888;font-size:13px;margin-bottom:12px">Enter ingredients you have and find matching recipes!</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="search-input" id="smart-search-input" placeholder="e.g. chicken, garlic, tomato" style="flex:1"/>
+        <button class="btn btn-primary" onclick="smartSearch()">🔍 Find Recipes</button>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap" id="quick-ing-chips"></div>
+    </div>
+    <div id="smart-search-results"></div>
+  </div>
+
+  <!-- FAVOURITES -->
+  <div id="panel-favourites" class="panel">
+    <div class="section-title">❤️ My Favourites</div>
+    <div class="grid" id="favourites-grid"></div>
+  </div>
+
+  <!-- SHOPPING LIST -->
+  <div id="panel-shopping" class="panel">
+    <div class="section-title">🛒 Shopping List</div>
+    <div style="background:#1a1a1a;border-radius:14px;padding:20px;margin-bottom:18px">
+      <p style="color:#888;font-size:13px;margin-bottom:4px">Select recipes to generate a combined shopping list</p>
+      <p style="color:#555;font-size:11px;margin-bottom:12px">Make sure your recipes have ingredients added!</p>
+      <div id="shopping-recipe-list" style="max-height:200px;overflow-y:auto;margin-bottom:12px"></div>
+      <button class="btn btn-primary" onclick="generateShoppingList()">🛒 Generate Shopping List</button>
+    </div>
+    <div id="shopping-list-result"></div>
+  </div>
+
+  <!-- MEAL PLANNER -->
+  <div id="panel-meal" class="panel">
+    <div class="section-title">📅 AI Meal Planner</div>
+    <div style="background:#1a1a1a;border-radius:14px;padding:20px;margin-bottom:18px">
+      <div class="form-row" style="margin-bottom:12px">
+        <div class="form-group" style="margin:0">
+          <label>Number of Days</label>
+          <select class="form-input" id="meal-days">
+            <option value="3">3 Days</option>
+            <option value="5">5 Days</option>
+            <option value="7" selected>7 Days</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Dietary Preference</label>
+          <select class="form-input" id="meal-dietary">
+            <option value="">No preference</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="high protein">High Protein</option>
+            <option value="low carb">Low Carb</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cuisine Preference (optional)</label>
+        <input class="form-input" id="meal-cuisine" placeholder="e.g. Indian, Italian, Mexican"/>
+      </div>
+      <button class="btn btn-primary" onclick="generateMealPlan()">📅 Generate Meal Plan</button>
+    </div>
+    <div id="meal-plan-result"></div>
+  </div>
+
+  <!-- ANALYTICS -->
+  <div id="panel-analytics" class="panel">
+    <div class="section-title">📊 Recipe Analytics</div>
+    <div id="analytics-content"><div style="color:#555;text-align:center;padding:40px">Loading...</div></div>
+  </div>
+
+  <!-- AI CHEF -->
+  <div id="panel-ai" class="panel">
+    <div class="section-title">🤖 AI Chef Assistant</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="ai-chat">
+        <h3 style="font-size:14px;margin-bottom:12px">💬 Chat with AI Chef</h3>
+        <div class="ai-messages" id="ai-messages">
+          <div class="ai-msg ai">👨‍🍳 Hello! I'm your AI Chef! Ask me anything!</div>
+        </div>
+        <div class="ai-input-row">
+          <input class="search-input" id="ai-input" placeholder="Ask AI Chef..." onkeydown="if(event.key==='Enter')sendAI()"/>
+          <button class="btn btn-primary" onclick="sendAI()">Ask</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="quickAsk('What can I cook with chicken and garlic?')">🍗 Chicken</button>
+          <button class="btn btn-outline btn-sm" onclick="quickAsk('Give me a quick 15 minute dinner')">⚡ Quick</button>
+          <button class="btn btn-outline btn-sm" onclick="quickAsk('How do I substitute butter in baking?')">🔄 Substitute</button>
+        </div>
+      </div>
+      <div style="background:#1a1a1a;border-radius:14px;padding:18px">
+        <h3 style="font-size:14px;margin-bottom:12px">🤖 AI Recipe Generator</h3>
+        <div class="form-group">
+          <label>Ingredients you have *</label>
+          <input class="form-input" id="gen-ingredients" placeholder="chicken, garlic, tomato"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cuisine</label>
+            <input class="form-input" id="gen-cuisine" placeholder="Italian..."/>
+          </div>
+          <div class="form-group">
+            <label>Dietary</label>
+            <select class="form-input" id="gen-dietary">
+              <option value="">None</option>
+              <option>Vegetarian</option>
+              <option>Vegan</option>
+              <option>Gluten-free</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="generateRecipe()" style="width:100%">🤖 Generate Recipe</button>
+        <div id="generated-recipe" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD RECIPE MODAL -->
+<div class="modal-overlay" id="recipe-modal">
+  <div class="modal">
+    <h2>🍽️ Add New Recipe</h2>
+    <div class="form-group">
+      <label>Recipe Name *</label>
+      <input class="form-input" id="r-name" placeholder="e.g. Chicken Biryani"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="form-input" id="r-desc" placeholder="Brief description..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>📸 Upload Food Image — AI will auto-detect ingredients!</label>
+      <div class="upload-area" onclick="document.getElementById('r-image').click()">
+        <input type="file" id="r-image" accept="image/*" onchange="previewAndDetect(this)"/>
+        <div id="upload-preview">
+          <div style="font-size:32px;margin-bottom:6px">📸</div>
+          <div style="font-size:13px;color:#888">Click to upload food image</div>
+          <div style="font-size:11px;color:#b85042;margin-top:4px">🤖 AI auto-detects ingredients!</div>
+        </div>
+      </div>
+      <div id="detect-status"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-input" id="r-category"><option value="">Select Category</option></select>
+      </div>
+      <div class="form-group">
+        <label>Difficulty</label>
+        <select class="form-input" id="r-difficulty">
+          <option value="Easy">Easy</option>
+          <option value="Medium" selected>Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Prep Time (mins)</label>
+        <input class="form-input" id="r-prep" type="number" placeholder="15"/>
+      </div>
+      <div class="form-group">
+        <label>Cook Time (mins)</label>
+        <input class="form-input" id="r-cook" type="number" placeholder="30"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Servings</label>
+      <input class="form-input" id="r-servings" type="number" placeholder="4"/>
+    </div>
+    <div class="form-group">
+      <label>Preparation Steps</label>
+      <textarea class="form-input" id="r-steps" placeholder="Step 1: ...&#10;Step 2: ..." style="min-height:90px"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Ingredients (click to select)</label>
+      <div class="ing-list" id="modal-ing-list"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('recipe-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecipe()">Save Recipe</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD INGREDIENT MODAL -->
+<div class="modal-overlay" id="ing-modal">
+  <div class="modal" style="max-width:400px">
+    <h2>🥕 Add Ingredient</h2>
+    <div class="form-group"><label>Name *</label><input class="form-input" id="i-name" placeholder="e.g. Garlic"/></div>
+    <div class="form-group"><label>Unit</label><input class="form-input" id="i-unit" placeholder="grams, cups..."/></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('ing-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveIngredient()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div class="modal-overlay" id="cat-modal">
+  <div class="modal" style="max-width:400px">
+    <h2>📂 Add Category</h2>
+    <div class="form-group"><label>Name *</label><input class="form-input" id="c-name" placeholder="e.g. Indian"/></div>
+    <div class="form-group"><label>Description</label><input class="form-input" id="c-desc" placeholder="Brief..."/></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('cat-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCategory()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- COOKING TIMER MODAL -->
+<div class="modal-overlay" id="timer-modal">
+  <div class="modal" style="max-width:420px;text-align:center">
+    <h2>⏱️ Cooking Timer</h2>
+    <div id="timer-recipe-name" style="color:#b85042;font-size:14px;margin-bottom:16px"></div>
+    <div style="display:flex;justify-content:center;gap:20px;margin-bottom:20px">
+      <div style="background:#0d0d0d;border-radius:10px;padding:10px 16px">
+        <div style="font-size:11px;color:#888">Prep</div>
+        <div id="timer-prep" style="font-size:16px;font-weight:700;color:#fbbf24"></div>
+      </div>
+      <div style="background:#0d0d0d;border-radius:10px;padding:10px 16px">
+        <div style="font-size:11px;color:#888">Cook</div>
+        <div id="timer-cook" style="font-size:16px;font-weight:700;color:#b85042"></div>
+      </div>
+      <div style="background:#0d0d0d;border-radius:10px;padding:10px 16px">
+        <div style="font-size:11px;color:#888">Total</div>
+        <div id="timer-total" style="font-size:16px;font-weight:700;color:#4ade80"></div>
+      </div>
+    </div>
+    <div id="timer-display" style="font-size:64px;font-weight:700;letter-spacing:4px;margin:10px 0">00:00</div>
+    <div style="background:#2a2a2a;border-radius:10px;height:8px;margin:12px 0;overflow:hidden">
+      <div id="timer-progress" style="height:100%;background:linear-gradient(135deg,#b85042,#e07b54);border-radius:10px;width:0%;transition:width 0.5s"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin:16px 0">
+      <button class="btn btn-primary" id="timer-start-btn" onclick="startTimer()" style="min-width:110px">▶ Start</button>
+      <button class="btn btn-outline" onclick="resetTimer()">↺ Reset</button>
+      <button class="btn btn-outline" onclick="closeModal('timer-modal');clearInterval(timerInterval);timerRunning=false;">✕ Close</button>
+    </div>
+    <div style="border-top:1px solid #2a2a2a;padding-top:14px">
+      <div style="font-size:12px;color:#888;margin-bottom:8px">Custom timer</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <input class="form-input" id="custom-timer-input" type="number" placeholder="minutes" style="width:120px;text-align:center"/>
+        <button class="btn btn-outline" onclick="setCustomTimer()">Set</button>
+      </div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-sm" style="background:#2a2a2a;border:none;color:#ccc" onclick="document.getElementById('custom-timer-input').value=5;setCustomTimer()">5m</button>
+        <button class="btn btn-sm" style="background:#2a2a2a;border:none;color:#ccc" onclick="document.getElementById('custom-timer-input').value=10;setCustomTimer()">10m</button>
+        <button class="btn btn-sm" style="background:#2a2a2a;border:none;color:#ccc" onclick="document.getElementById('custom-timer-input').value=15;setCustomTimer()">15m</button>
+        <button class="btn btn-sm" style="background:#2a2a2a;border:none;color:#ccc" onclick="document.getElementById('custom-timer-input').value=30;setCustomTimer()">30m</button>
+        <button class="btn btn-sm" style="background:#2a2a2a;border:none;color:#ccc" onclick="document.getElementById('custom-timer-input').value=45;setCustomTimer()">45m</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API='http://127.0.0.1:8000/api';
+let allIngredients=[],selectedIngIds=[],favouriteIds=new Set();
+let uploadedImageData=null;
+let timerInterval=null,timerSeconds=0,timerRunning=false;
+
+async function api(path,method='GET',body=null){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  try{const res=await fetch(API+path,opts);return res.json();}catch(e){return {};}
+}
+
+function showPanel(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  if(name==='home')loadHome();
+  if(name==='recipes')loadRecipes();
+  if(name==='favourites')loadFavourites();
+  if(name==='shopping')loadShoppingPanel();
+  if(name==='analytics')loadAnalytics();
+  if(name==='search')loadQuickIngChips();
+}
+
+function diffTag(d){const c={Easy:'easy',Medium:'medium',Hard:'hard'}[d]||'medium';return `<span class="tag tag-${c}">${d}</span>`;}
+function stars(r){return '⭐'.repeat(r||0)+'☆'.repeat(5-(r||0));}
+
+function recipeCard(r,showFav=true){
+  const isFav=favouriteIds.has(r.id);
+  const totalTime=(r.prep_time||0)+(r.cook_time||0);
+  return `<div class="card">
+    ${r.image?`<img src="${r.image}" class="recipe-img" alt="${r.name}"/>`:''}
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div class="card-title" style="cursor:pointer" onclick="viewRecipe('${r.id}')">${r.name}</div>
+      ${showFav?`<button class="fav-btn" onclick="toggleFav('${r.id}',this)">${isFav?'❤️':'🤍'}</button>`:''}
+    </div>
+    <div class="card-desc">${r.description||'No description'}</div>
+    <div class="tags">
+      ${r.category?`<span class="tag tag-category">${r.category}</span>`:''}
+      ${diffTag(r.difficulty)}
+      ${totalTime>0?`<span class="tag" style="background:#1e2a3d;color:#93c5fd">⏱️ ${totalTime}m</span>`:''}
+    </div>
+    <div class="card-meta">
+      <span>🥘 Prep: ${r.prep_time||0}m</span>
+      <span>🔥 Cook: ${r.cook_time||0}m</span>
+      <span>${stars(r.rating)}</span>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-outline btn-sm" onclick="viewRecipe('${r.id}')">View</button>
+      <button class="btn btn-sm" style="background:#1e2a3d;color:#93c5fd;border:none" onclick="openTimer(${r.prep_time||0},${r.cook_time||0},'${r.name.replace(/'/g,"\\'")}')">⏱️</button>
+      <button class="btn btn-sm btn-green" onclick="addToShoppingDirect('${r.id}')">🛒</button>
+      <button class="btn btn-sm" style="background:#3d1e1e;color:#f87171;border:none" onclick="deleteRecipe('${r.id}')">Del</button>
+    </div>
+  </div>`;
+}
+
+async function loadHome(){
+  const [recipes,ings,cats,favs]=await Promise.all([api('/recipes'),api('/ingredients'),api('/categories'),api('/favourites')]);
+  favouriteIds=new Set((favs||[]).map(f=>f.recipe?.id));
+  document.getElementById('stat-recipes').textContent=recipes.length||0;
+  document.getElementById('stat-ingredients').textContent=ings.length||0;
+  document.getElementById('stat-categories').textContent=cats.length||0;
+  document.getElementById('stat-favs').textContent=favs.length||0;
+  const recent=(recipes||[]).slice(-6).reverse();
+  document.getElementById('home-recipes').innerHTML=recent.length?recent.map(r=>recipeCard(r)).join(''):`<div class="empty-state"><div class="icon">🍽️</div><p>No recipes yet!</p></div>`;
+}
+
+async function loadRecipes(){
+  const search=document.getElementById('recipe-search')?.value||'';
+  const cat=document.getElementById('recipe-cat-filter')?.value||'';
+  const diff=document.getElementById('recipe-diff-filter')?.value||'';
+  const time=document.getElementById('recipe-time-filter')?.value||'';
+  const [recipes,cats,favs]=await Promise.all([api(`/recipes?search=${search}&category_id=${cat}&difficulty=${diff}`),api('/categories'),api('/favourites')]);
+  favouriteIds=new Set((favs||[]).map(f=>f.recipe?.id));
+  let filtered=recipes||[];
+  if(time)filtered=filtered.filter(r=>((r.prep_time||0)+(r.cook_time||0))<=parseInt(time));
+  const sel=document.getElementById('recipe-cat-filter');
+  if(sel){const cur=sel.value;sel.innerHTML=`<option value="">All Categories</option>`+(cats||[]).map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${c.name}</option>`).join('');sel.value=cur;}
+  document.getElementById('recipes-grid').innerHTML=filtered.length?filtered.map(r=>recipeCard(r)).join(''):`<div class="empty-state"><div class="icon">🍽️</div><p>No recipes found!</p></div>`;
+}
+
+async function viewRecipe(id){
+  const [r,favs]=await Promise.all([api('/recipes/'+id),api('/favourites')]);
+  favouriteIds=new Set((favs||[]).map(f=>f.recipe?.id));
+  document.getElementById('recipes-list-view').style.display='none';
+  document.getElementById('recipe-detail-view').style.display='block';
+  const steps=(r.steps||'').split('\n').filter(s=>s.trim());
+  const isFav=favouriteIds.has(r.id);
+  document.getElementById('recipe-detail-content').innerHTML=`
+    <div class="recipe-detail">
+      ${r.image?`<img src="${r.image}" style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin-bottom:16px"/>`:''}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <h1 style="font-size:22px">${r.name}</h1>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button class="fav-btn" onclick="toggleFav('${r.id}',this)" style="font-size:24px">${isFav?'❤️':'🤍'}</button>
+          <button class="btn btn-sm" style="background:#1e2a3d;color:#93c5fd;border:none" onclick="openTimer(${r.prep_time||0},${r.cook_time||0},'${r.name.replace(/'/g,"\\'")}')">⏱️ Start Timer</button>
+          <div class="rating-stars">${[1,2,3,4,5].map(n=>`<span class="star ${n<=(r.rating||0)?'active':''}" onclick="rateRecipe('${r.id}',${n})">★</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="tags" style="margin-bottom:12px">
+        ${r.category?`<span class="tag tag-category">${r.category}</span>`:''}
+        ${diffTag(r.difficulty)}
+      </div>
+      <div style="display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap;font-size:13px;color:#888">
+        <span>🥘 Prep: <strong style="color:#fff">${r.prep_time||0} mins</strong></span>
+        <span>🔥 Cook: <strong style="color:#fff">${r.cook_time||0} mins</strong></span>
+        <span>⏱️ Total: <strong style="color:#93c5fd">${(r.prep_time||0)+(r.cook_time||0)} mins</strong></span>
+        <span>👥 Serves: <strong style="color:#fff">${r.servings||1}</strong></span>
+      </div>
+      ${r.description?`<p style="color:#aaa;font-size:13px;line-height:1.6;margin-bottom:14px">${r.description}</p>`:''}
+      <hr style="border:none;border-top:1px solid #2a2a2a;margin:16px 0">
+      <h3 style="margin-bottom:10px">🥕 Ingredients</h3>
+      ${r.ingredients?.length?`<div class="tags">${r.ingredients.map(i=>`<span class="tag" style="background:#1e2a1e;color:#4ade80">${i.name}${i.unit?' ('+i.unit+')':''}</span>`).join('')}</div>`:'<p style="color:#555;font-size:13px">No ingredients added</p>'}
+      <hr style="border:none;border-top:1px solid #2a2a2a;margin:16px 0">
+      <h3 style="margin-bottom:10px">📝 Steps</h3>
+      ${steps.length?`<ol class="steps-list">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:'<p style="color:#555;font-size:13px">No steps added</p>'}
+      <hr style="border:none;border-top:1px solid #2a2a2a;margin:16px 0">
+      <h3 style="margin-bottom:10px">🤖 AI Features</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="loadNutrition('${r.id}')">🥗 Nutrition</button>
+        <button class="btn btn-outline btn-sm" onclick="loadTips('${r.id}')">💡 Tips</button>
+        <button class="btn btn-outline btn-sm" onclick="loadCuisine('${r.id}')">🌍 Cuisine</button>
+        <button class="btn btn-sm btn-green" onclick="addToShoppingDirect('${r.id}')">🛒 Shopping</button>
+      </div>
+      <div id="ai-recipe-info" style="margin-top:12px"></div>
+    </div>`;
+  if(!document.getElementById('panel-recipes').classList.contains('active')){
+    showPanel('recipes',document.querySelectorAll('.nav button')[1]);
+  }
+}
+
+function showRecipeList(){document.getElementById('recipes-list-view').style.display='block';document.getElementById('recipe-detail-view').style.display='none';}
+
+async function toggleFav(id,btn){
+  if(favouriteIds.has(id)){await api('/favourites/'+id,'DELETE');favouriteIds.delete(id);btn.textContent='🤍';}
+  else{await api('/favourites/'+id,'POST');favouriteIds.add(id);btn.textContent='❤️';}
+  document.getElementById('stat-favs').textContent=favouriteIds.size;
+}
+
+async function loadFavourites(){
+  const favs=await api('/favourites');
+  document.getElementById('favourites-grid').innerHTML=(favs||[]).length?
+    favs.map(f=>f.recipe?recipeCard(f.recipe,false)+`<div style="margin-top:-8px;padding:0 16px 16px"><button class="btn btn-sm" style="background:#3d1e1e;color:#f87171;border:none;width:100%" onclick="removeFav('${f.recipe.id}')">Remove from Favourites</button></div>`:'').join(''):
+    `<div class="empty-state"><div class="icon">❤️</div><p>No favourites yet!</p></div>`;
+}
+
+async function removeFav(id){await api('/favourites/'+id,'DELETE');favouriteIds.delete(id);loadFavourites();}
+
+async function rateRecipe(id,rating){
+  await api('/recipes/'+id+'/rate?rating='+rating,'PUT');
+  document.querySelectorAll('.star').forEach((s,i)=>{if(s.closest(`[onclick*="${id}"]`))s.classList.toggle('active',i<rating);});
+}
+
+async function loadNutrition(id){
+  document.getElementById('ai-recipe-info').innerHTML='<p style="color:#888;font-size:13px">⏳ Getting nutrition...</p>';
+  const d=await api('/ai/nutrition/'+id);
+  document.getElementById('ai-recipe-info').innerHTML=`<div style="background:#1e2a1e;border:1px solid #2a3a2a;border-radius:10px;padding:12px;font-size:13px;line-height:1.7"><strong style="color:#4ade80">🥗 Nutrition:</strong><br>${d.nutrition||d.error}</div>`;
+}
+
+async function loadTips(id){
+  document.getElementById('ai-recipe-info').innerHTML='<p style="color:#888;font-size:13px">⏳ Getting tips...</p>';
+  const d=await api('/ai/tips/'+id);
+  document.getElementById('ai-recipe-info').innerHTML=`<div style="background:#1e1e2a;border:1px solid #2a2a3a;border-radius:10px;padding:12px;font-size:13px;line-height:1.7"><strong style="color:#93c5fd">💡 Tips:</strong><br>${d.tips||d.error}</div>`;
+}
+
+async function loadCuisine(id){
+  document.getElementById('ai-recipe-info').innerHTML='<p style="color:#888;font-size:13px">⏳ Detecting cuisine...</p>';
+  const d=await api('/ai/cuisine/'+id);
+  document.getElementById('ai-recipe-info').innerHTML=`<div style="background:#2a1e1e;border:1px solid #3a2a2a;border-radius:10px;padding:12px;font-size:13px;line-height:1.7"><strong style="color:#e07b54">🌍 Cuisine:</strong><br>${d.cuisine||d.error}</div>`;
+}
+
+async function deleteRecipe(id){if(!confirm('Delete this recipe?'))return;await api('/recipes/'+id,'DELETE');loadRecipes();loadHome();}
+
+async function openAddRecipe(){
+  selectedIngIds=[];uploadedImageData=null;
+  const [cats,ings]=await Promise.all([api('/categories'),api('/ingredients')]);
+  allIngredients=ings||[];
+  document.getElementById('r-category').innerHTML=`<option value="">Select Category</option>`+(cats||[]).map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('modal-ing-list').innerHTML=(ings||[]).length?ings.map(i=>`<span class="ing-chip" id="chip-${i.id}" onclick="toggleIng('${i.id}')">${i.name}</span>`).join(''):'<span style="color:#555;font-size:12px">No ingredients yet!</span>';
+  ['r-name','r-desc','r-steps','r-prep','r-cook','r-servings'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('r-difficulty').value='Medium';
+  document.getElementById('upload-preview').innerHTML='<div style="font-size:32px;margin-bottom:6px">📸</div><div style="font-size:13px;color:#888">Click to upload food image</div><div style="font-size:11px;color:#b85042;margin-top:4px">🤖 AI auto-detects ingredients!</div>';
+  document.getElementById('detect-status').innerHTML='';
+  document.getElementById('recipe-modal').classList.add('active');
+}
+
+// ── IMAGE UPLOAD + AI DETECTION ─────────────────
+
+async function previewAndDetect(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    uploadedImageData=e.target.result;
+    document.getElementById('upload-preview').innerHTML=`<img src="${e.target.result}" style="width:100%;height:120px;object-fit:cover;border-radius:8px"/>`;
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('detect-status').innerHTML=`<div style="color:#888;font-size:12px;margin-top:6px">🤖 AI is detecting ingredients...</div>`;
+  const formData=new FormData();
+  formData.append('file',file);
+  try{
+    const res=await fetch(API+'/ai/detect-ingredients',{method:'POST',body:formData});
+    const data=await res.json();
+    if(data.dish&&!document.getElementById('r-name').value)document.getElementById('r-name').value=data.dish;
+    if(data.difficulty)document.getElementById('r-difficulty').value=data.difficulty;
+    if(data.prep_time)document.getElementById('r-prep').value=data.prep_time;
+    if(data.cook_time)document.getElementById('r-cook').value=data.cook_time;
+    if(data.ingredients&&data.ingredients.length>0){
+      const ingsJSON=JSON.stringify(data.ingredients).replace(/"/g,'&quot;');
+      document.getElementById('detect-status').innerHTML=`
+        <div class="detect-box">
+          <div style="font-size:12px;color:#4ade80;font-weight:600;margin-bottom:6px">✅ Detected: ${data.dish} ${data.cuisine?'('+data.cuisine+')':''}</div>
+          <div style="font-size:11px;color:#888;margin-bottom:6px">Ingredients found:</div>
+          <div class="detect-ings">${data.ingredients.map(i=>`<span>🥕 ${i}</span>`).join('')}</div>
+          <button class="btn btn-primary btn-sm" onclick='addDetectedIngredients(${ingsJSON})'>+ Add All to Recipe</button>
+        </div>`;
+    } else {
+      document.getElementById('detect-status').innerHTML=`<div style="color:#888;font-size:12px;margin-top:6px">⚠️ Could not detect. Add ingredients manually.</div>`;
+    }
+  }catch(e){
+    document.getElementById('detect-status').innerHTML=`<div style="color:#f87171;font-size:12px;margin-top:6px">❌ Detection failed. Add ingredients manually.</div>`;
+  }
+}
+
+async function addDetectedIngredients(detectedNames){
+  if(typeof detectedNames==='string'){try{detectedNames=JSON.parse(detectedNames);}catch(e){return;}}
+  const existingIngs=await api('/ingredients');
+  let addedCount=0,matchedCount=0;
+  for(const name of detectedNames){
+    const existing=(existingIngs||[]).find(i=>i.name.toLowerCase()===name.toLowerCase());
+    if(existing){
+      if(!selectedIngIds.includes(existing.id)){
+        selectedIngIds.push(existing.id);
+        const chip=document.getElementById('chip-'+existing.id);
+        if(chip)chip.classList.add('selected');
+      }
+      matchedCount++;
+    } else {
+      const newIng=await api('/ingredients','POST',{name,unit:''});
+      if(newIng&&newIng.id){
+        selectedIngIds.push(newIng.id);
+        const ingList=document.getElementById('modal-ing-list');
+        const chip=document.createElement('span');
+        chip.className='ing-chip selected';
+        chip.id='chip-'+newIng.id;
+        chip.textContent=newIng.name;
+        chip.onclick=()=>toggleIng(newIng.id);
+        ingList.appendChild(chip);
+        addedCount++;
+      }
+    }
+  }
+  document.getElementById('detect-status').innerHTML+=`<div style="font-size:12px;color:#4ade80;margin-top:6px">✅ ${matchedCount} matched + ${addedCount} new ingredients added!</div>`;
+}
+
+function toggleIng(id){
+  const chip=document.getElementById('chip-'+id);
+  if(selectedIngIds.includes(id)){selectedIngIds=selectedIngIds.filter(i=>i!==id);chip.classList.remove('selected');}
+  else{selectedIngIds.push(id);chip.classList.add('selected');}
+}
+
+async function saveRecipe(){
+  const name=document.getElementById('r-name').value.trim();
+  if(!name){alert('Recipe name is required!');return;}
+  await api('/recipes','POST',{
+    name,description:document.getElementById('r-desc').value,
+    steps:document.getElementById('r-steps').value,
+    prep_time:parseInt(document.getElementById('r-prep').value)||0,
+    cook_time:parseInt(document.getElementById('r-cook').value)||0,
+    servings:parseInt(document.getElementById('r-servings').value)||1,
+    difficulty:document.getElementById('r-difficulty').value,
+    category_id:document.getElementById('r-category').value||null,
+    ingredient_ids:selectedIngIds,image:uploadedImageData||null
+  });
+  closeModal('recipe-modal');loadRecipes();loadHome();
+}
+
+async function loadIngredients(){
+  const search=document.getElementById('ing-search')?.value||'';
+  const ings=await api('/ingredients?search='+search);
+  document.getElementById('ingredients-grid').innerHTML=(ings||[]).length?ings.map(i=>`<div class="card"><div class="card-title">🥕 ${i.name}</div>${i.unit?`<div class="card-desc">Unit: ${i.unit}</div>`:''}<div class="card-actions"><button class="btn btn-sm" style="background:#3d1e1e;color:#f87171;border:none" onclick="deleteIng('${i.id}')">Delete</button></div></div>`).join(''):`<div class="empty-state"><div class="icon">🥕</div><p>No ingredients yet!</p></div>`;
+}
+
+function openAddIngredient(){document.getElementById('i-name').value='';document.getElementById('i-unit').value='';document.getElementById('ing-modal').classList.add('active');}
+
+async function saveIngredient(){
+  const name=document.getElementById('i-name').value.trim();
+  if(!name){alert('Name required!');return;}
+  await api('/ingredients','POST',{name,unit:document.getElementById('i-unit').value});
+  closeModal('ing-modal');loadIngredients();
+}
+
+async function deleteIng(id){if(!confirm('Delete?'))return;await api('/ingredients/'+id,'DELETE');loadIngredients();}
+
+async function loadCategories(){
+  const cats=await api('/categories');
+  document.getElementById('categories-grid').innerHTML=(cats||[]).length?cats.map(c=>`<div class="card"><div class="card-title">📂 ${c.name}</div>${c.description?`<div class="card-desc">${c.description}</div>`:''}<div class="card-meta"><span>🍽️ ${c.recipe_count} recipes</span></div><div class="card-actions"><button class="btn btn-sm" style="background:#3d1e1e;color:#f87171;border:none" onclick="deleteCat('${c.id}')">Delete</button></div></div>`).join(''):`<div class="empty-state"><div class="icon">📂</div><p>No categories yet!</p></div>`;
+}
+
+function openAddCategory(){document.getElementById('c-name').value='';document.getElementById('c-desc').value='';document.getElementById('cat-modal').classList.add('active');}
+
+async function saveCategory(){
+  const name=document.getElementById('c-name').value.trim();
+  if(!name){alert('Name required!');return;}
+  await api('/categories','POST',{name,description:document.getElementById('c-desc').value});
+  closeModal('cat-modal');loadCategories();
+}
+
+async function deleteCat(id){if(!confirm('Delete?'))return;await api('/categories/'+id,'DELETE');loadCategories();}
+
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+
+async function loadQuickIngChips(){
+  const ings=await api('/ingredients');
+  const chips=document.getElementById('quick-ing-chips');
+  if(chips){chips.innerHTML='';(ings||[]).slice(0,10).forEach(i=>{const btn=document.createElement('button');btn.className='btn btn-outline btn-sm';btn.textContent=i.name;btn.onclick=()=>{const inp=document.getElementById('smart-search-input');inp.value=inp.value?inp.value+', '+i.name:i.name;};chips.appendChild(btn);});}
+}
+
+async function smartSearch(){
+  const ings=document.getElementById('smart-search-input').value.trim();
+  if(!ings){alert('Enter at least one ingredient!');return;}
+  document.getElementById('smart-search-results').innerHTML='<div style="color:#888;text-align:center;padding:20px">🔍 Searching...</div>';
+  const results=await api('/recipes/search/by-ingredients?ingredients='+encodeURIComponent(ings));
+  if(!results||!results.length){document.getElementById('smart-search-results').innerHTML='<div class="empty-state"><div class="icon">🔍</div><p>No recipes found!</p></div>';return;}
+  document.getElementById('smart-search-results').innerHTML=`
+    <div style="font-size:13px;color:#888;margin-bottom:12px">Found ${results.length} recipes</div>
+    <div class="grid">${results.map(r=>`<div class="card">
+      ${r.image?`<img src="${r.image}" class="recipe-img"/>`:''}
+      <div class="card-title">${r.name}</div>
+      <div style="font-size:11px;color:#4ade80;margin-bottom:8px">✅ ${r.match_percent}% match</div>
+      <div class="tags">${r.category?`<span class="tag tag-category">${r.category}</span>`:''}${diffTag(r.difficulty)}</div>
+      <div class="card-actions">
+        <button class="btn btn-outline btn-sm" onclick="viewRecipe('${r.id}');showPanel('recipes',document.querySelectorAll('.nav button')[1])">View</button>
+        <button class="btn btn-sm" style="background:#1e2a3d;color:#93c5fd;border:none" onclick="openTimer(${r.prep_time||0},${r.cook_time||0},'${r.name.replace(/'/g,"\\'")}')">⏱️</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function loadShoppingPanel(){
+  const recipes=await api('/recipes');
+  document.getElementById('shopping-recipe-list').innerHTML=(recipes||[]).length?
+    (recipes||[]).map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #2a2a2a">
+      <input type="checkbox" class="shop-check" id="shop-${r.id}" value="${r.id}" style="accent-color:#b85042"/>
+      <label for="shop-${r.id}" style="font-size:13px;cursor:pointer">${r.name} <span style="color:#555;font-size:11px">(${r.ingredients?.length||0} ingredients)</span></label>
+    </div>`).join(''):
+    '<div style="color:#555;font-size:13px;padding:10px 0">No recipes yet!</div>';
+}
+
+async function generateShoppingList(){
+  const checked=[...document.querySelectorAll('.shop-check:checked')].map(c=>c.value);
+  if(!checked.length){alert('Select at least one recipe!');return;}
+  document.getElementById('shopping-list-result').innerHTML='<div style="color:#888;text-align:center;padding:20px">⏳ Generating list...</div>';
+  const data=await api('/shopping-list','POST',{recipe_ids:checked});
+  const items=data.shopping_list||[];
+  if(!items.length){
+    document.getElementById('shopping-list-result').innerHTML='<div style="background:#1a1a1a;border-radius:12px;padding:16px;color:#888;font-size:13px">⚠️ No ingredients found! Make sure selected recipes have ingredients added. Go to Recipes → Add Recipe → select ingredients.</div>';
+    return;
+  }
+  document.getElementById('shopping-list-result').innerHTML=`
+    <div style="background:#1a1a1a;border-radius:14px;padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <h3 style="font-size:16px">🛒 Shopping List</h3>
+        <span style="font-size:12px;color:#888">${items.length} items for: ${(data.recipes_included||[]).join(', ')}</span>
+      </div>
+      ${items.map((item,i)=>`
+        <div class="shop-item" id="si-${i}">
+          <input type="checkbox" class="shop-check" onchange="this.closest('.shop-item').classList.toggle('checked',this.checked)"/>
+          <span style="flex:1">🥕 <strong>${item.name}</strong>${item.unit?' — '+item.unit:''}</span>
+          <span style="font-size:11px;color:#555">${(item.recipes||[]).join(', ')}</span>
+        </div>`).join('')}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid #2a2a2a;display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="document.querySelectorAll('#shopping-list-result .shop-check').forEach(c=>c.checked=true);document.querySelectorAll('.shop-item').forEach(i=>i.classList.add('checked'))">✅ Check All</button>
+        <button class="btn btn-outline btn-sm" onclick="document.querySelectorAll('#shopping-list-result .shop-check').forEach(c=>c.checked=false);document.querySelectorAll('.shop-item').forEach(i=>i.classList.remove('checked'))">↺ Clear</button>
+      </div>
+    </div>`;
+}
+
+function addToShoppingDirect(id){
+  showPanel('shopping',document.querySelectorAll('.nav button')[4]);
+  setTimeout(()=>{const cb=document.getElementById('shop-'+id);if(cb)cb.checked=true;},600);
+}
+
+async function generateMealPlan(){
+  const days=document.getElementById('meal-days').value;
+  const dietary=document.getElementById('meal-dietary').value;
+  const cuisine=document.getElementById('meal-cuisine').value;
+  document.getElementById('meal-plan-result').innerHTML='<div style="color:#888;text-align:center;padding:30px">⏳ Creating meal plan...</div>';
+  const data=await api('/meal-planner','POST',{days:parseInt(days),dietary,cuisine_preference:cuisine});
+  const plan=data.meal_plan||'';
+  const dayBlocks=plan.split(/Day \d+:/g).filter(b=>b.trim());
+  document.getElementById('meal-plan-result').innerHTML=dayBlocks.length?
+    dayBlocks.map((block,i)=>{
+      const lines=block.trim().split('\n').filter(l=>l.trim());
+      return `<div class="meal-day"><h4>📅 Day ${i+1}</h4>${lines.map(l=>{const[label,...rest]=l.split(':');return rest.length?`<div class="meal-row"><span class="meal-label">${label.trim()}:</span><span>${rest.join(':').trim()}</span></div>`:`<div class="meal-row"><span>${l}</span></div>`;}).join('')}</div>`;
+    }).join(''):`<div style="background:#1a1a1a;border-radius:12px;padding:16px;font-size:13px;line-height:1.8;white-space:pre-wrap;color:#ccc">${plan}</div>`;
+}
+
+async function loadAnalytics(){
+  const d=await api('/analytics');
+  if(!d||!d.overview){document.getElementById('analytics-content').innerHTML='<div style="color:#f87171">Failed</div>';return;}
+  const diff=d.difficulty_breakdown||{};
+  const cats=d.category_breakdown||{};
+  const maxDiff=Math.max(...Object.values(diff),1);
+  const maxCat=Math.max(...Object.values(cats),1);
+  document.getElementById('analytics-content').innerHTML=`
+    <div class="grid-2">
+      <div class="stat-card"><div class="stat-num">${d.overview.total_recipes||0}</div><div class="stat-label">🍽️ Recipes</div></div>
+      <div class="stat-card"><div class="stat-num">${d.overview.total_ingredients||0}</div><div class="stat-label">🥕 Ingredients</div></div>
+      <div class="stat-card"><div class="stat-num">${d.overview.total_favourites||0}</div><div class="stat-label">❤️ Favourites</div></div>
+      <div class="stat-card"><div class="stat-num">${d.avg_rating||0}</div><div class="stat-label">⭐ Avg Rating</div></div>
+      <div class="stat-card"><div class="stat-num">${d.avg_cook_time||0}m</div><div class="stat-label">⏱️ Avg Cook</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="analytics-card"><h3>⚡ By Difficulty</h3>${Object.entries(diff).map(([k,v])=>`<div class="bar-row"><div class="bar-label">${k}</div><div style="flex:1"><div class="bar-fill" style="width:${v/maxDiff*100}%;background:${k==='Easy'?'#4ade80':k==='Medium'?'#fbbf24':'#f87171'}"></div></div><div class="bar-count">${v}</div></div>`).join('')}</div>
+      <div class="analytics-card"><h3>📂 By Category</h3>${Object.keys(cats).length?Object.entries(cats).map(([k,v])=>`<div class="bar-row"><div class="bar-label">${k}</div><div style="flex:1"><div class="bar-fill" style="width:${v/maxCat*100}%"></div></div><div class="bar-count">${v}</div></div>`).join(''):'<div style="color:#555;font-size:13px">No categories</div>'}</div>
+      <div class="analytics-card"><h3>🏆 Top Rated</h3>${(d.top_rated_recipes||[]).map(r=>`<div class="top-item"><span>${r.name}</span><span>${stars(r.rating)}</span></div>`).join('')||'<div style="color:#555;font-size:13px">No ratings yet</div>'}</div>
+      <div class="analytics-card"><h3>🥕 Top Ingredients</h3>${(d.most_used_ingredients||[]).map(i=>`<div class="top-item"><span>${i.name}</span><span style="color:#888">${i.count}</span></div>`).join('')||'<div style="color:#555;font-size:13px">No data</div>'}</div>
+    </div>`;
+}
+async function sendAI(){
+  const input=document.getElementById('ai-input');
+  const msg=input.value.trim();
+  if(!msg)return;
+  input.value='';
+  const msgs=document.getElementById('ai-messages');
+  msgs.innerHTML+=`<div class="ai-msg user">${msg}</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+
+  const aiDiv=document.createElement('div');
+  aiDiv.className='ai-msg ai';
+  aiDiv.id='ai-typing';
+  aiDiv.textContent='';
+  msgs.appendChild(aiDiv);
+  msgs.scrollTop=msgs.scrollHeight;
+
+  try{
+    const res=await fetch(API+'/ai/suggest',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:msg})
+    });
+    const reader=res.body.getReader();
+    const decoder=new TextDecoder();
+    let text='';
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      text+=decoder.decode(value,{stream:true});
+      aiDiv.textContent=text;
+      msgs.scrollTop=msgs.scrollHeight;
+    }
+    if(!text)aiDiv.textContent='Sorry, try again!';
+  }catch(e){
+    aiDiv.textContent='❌ Error connecting.';
+  }
+}
+function quickAsk(msg){document.getElementById('ai-input').value=msg;sendAI();}
+
+async function generateRecipe(){
+  const ings=document.getElementById('gen-ingredients').value.trim();
+  if(!ings){alert('Enter ingredients!');return;}
+  document.getElementById('generated-recipe').innerHTML='<div style="color:#888;font-size:13px">🤖 Generating...</div>';
+  const data=await api('/ai/generate-recipe','POST',{ingredients:ings,cuisine:document.getElementById('gen-cuisine').value,dietary:document.getElementById('gen-dietary').value});
+  document.getElementById('generated-recipe').innerHTML=`<div style="background:#0d0d0d;border:1px solid #333;border-radius:10px;padding:14px;font-size:12px;line-height:1.8;white-space:pre-wrap;color:#ccc;max-height:300px;overflow-y:auto">${data.generated_recipe||'Could not generate'}</div>`;
+}
+
+// ── COOKING TIMER ────────────────────────────────
+
+function openTimer(prepTime,cookTime,recipeName){
+  timerSeconds=(cookTime||0)*60;
+  document.getElementById('timer-recipe-name').textContent=recipeName||'Recipe';
+  document.getElementById('timer-prep').textContent=(prepTime||0)+' mins';
+  document.getElementById('timer-cook').textContent=(cookTime||0)+' mins';
+  document.getElementById('timer-total').textContent=((prepTime||0)+(cookTime||0))+' mins';
+  document.getElementById('timer-display').style.color='#fff';
+  document.getElementById('timer-start-btn').textContent='▶ Start';
+  document.getElementById('timer-start-btn').onclick=startTimer;
+  updateTimerDisplay();
+  document.getElementById('timer-modal').classList.add('active');
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+  document.getElementById('timer-display').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const cookMins=parseInt(document.getElementById('timer-cook').textContent)||0;
+  const total=cookMins*60;
+  document.getElementById('timer-progress').style.width=total>0?Math.min((total-timerSeconds)/total*100,100)+'%':'0%';
+}
+
+function startTimer(){
+  if(timerRunning)return;timerRunning=true;
+  document.getElementById('timer-start-btn').textContent='⏸ Pause';
+  document.getElementById('timer-start-btn').onclick=pauseTimer;
+  timerInterval=setInterval(()=>{
+    if(timerSeconds>0){timerSeconds--;updateTimerDisplay();}
+    else{clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-display').textContent='🎉 Done!';document.getElementById('timer-display').style.color='#4ade80';document.getElementById('timer-progress').style.width='100%';alert('⏰ Cooking time is up!');}
+  },1000);
+}
+
+function pauseTimer(){
+  clearInterval(timerInterval);timerRunning=false;
+  document.getElementById('timer-start-btn').textContent='▶ Resume';
+  document.getElementById('timer-start-btn').onclick=startTimer;
+}
+
+function resetTimer(){
+  clearInterval(timerInterval);timerRunning=false;
+  timerSeconds=(parseInt(document.getElementById('timer-cook').textContent)||0)*60;
+  document.getElementById('timer-display').style.color='#fff';
+  document.getElementById('timer-start-btn').textContent='▶ Start';
+  document.getElementById('timer-start-btn').onclick=startTimer;
+  updateTimerDisplay();
+}
+
+function setCustomTimer(){
+  const mins=parseInt(document.getElementById('custom-timer-input').value)||0;
+  if(mins<=0){alert('Enter valid minutes!');return;}
+  timerSeconds=mins*60;clearInterval(timerInterval);timerRunning=false;
+  document.getElementById('timer-display').style.color='#fff';
+  document.getElementById('timer-start-btn').textContent='▶ Start';
+  document.getElementById('timer-start-btn').onclick=startTimer;
+  updateTimerDisplay();
+}
+
+loadHome();
+</script>
+</body>
+</html>
